@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Segitiga Smooth (Barycentric)</title>
+<style>
+body {
+    font-family: Arial;
+    background:#f4f6f8;
+    display:flex;
+}
+canvas {
+    background:white;
+    border:1px solid #444;
+    margin-left:10px;
+}
+#panel {
+    width:300px;
+    padding:15px;
+    background:white;
+}
+</style>
+</head>
+<body>
+
+<div id="panel">
+<h3>Smooth Triangle</h3>
+<p>Setiap vertex punya warna berbeda<br>
+Warna di-interpolasi (smooth)</p>
+
+<b>P1</b> (Merah)<br>
+x <input id="x1" value="100"> y <input id="y1" value="100"><br><br>
+
+<b>P2</b> (Hijau)<br>
+x <input id="x2" value="300"> y <input id="y2" value="120"><br><br>
+
+<b>P3</b> (Biru)<br>
+x <input id="x3" value="200"> y <input id="y3" value="300"><br><br>
+
+<button onclick="draw()">Gambar</button>
+</div>
+
+<canvas id="c" width="500" height="400"></canvas>
+
+<script>
+const ctx = c.getContext("2d");
+
+function area(a,b,c){
+    return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+}
+
+function draw(){
+    ctx.clearRect(0,0,c.width,c.height);
+
+    const P1 = {x:+x1.value, y:+y1.value, col:[255,0,0]};
+    const P2 = {x:+x2.value, y:+y2.value, col:[0,255,0]};
+    const P3 = {x:+x3.value, y:+y3.value, col:[0,0,255]};
+
+    // Bounding box
+    const minX = Math.floor(Math.min(P1.x,P2.x,P3.x));
+    const maxX = Math.ceil (Math.max(P1.x,P2.x,P3.x));
+    const minY = Math.floor(Math.min(P1.y,P2.y,P3.y));
+    const maxY = Math.ceil (Math.max(P1.y,P2.y,P3.y));
+
+    const A = area(P1,P2,P3);
+
+    for(let y=minY;y<=maxY;y++){
+        for(let x=minX;x<=maxX;x++){
+            const P = {x,y};
+
+            const w1 = area(P2,P3,P)/A;
+            const w2 = area(P3,P1,P)/A;
+            const w3 = area(P1,P2,P)/A;
+
+            if(w1>=0 && w2>=0 && w3>=0){
+                const r = w1*P1.col[0] + w2*P2.col[0] + w3*P3.col[0];
+                const g = w1*P1.col[1] + w2*P2.col[1] + w3*P3.col[1];
+                const b = w1*P1.col[2] + w2*P2.col[2] + w3*P3.col[2];
+
+                ctx.fillStyle = `rgb(${r},${g},${b})`;
+                ctx.fillRect(x,y,1,1);
+            }
+        }
+    }
+
+    // Outline
+    ctx.strokeStyle="black";
+    ctx.beginPath();
+    ctx.moveTo(P1.x,P1.y);
+    ctx.lineTo(P2.x,P2.y);
+    ctx.lineTo(P3.x,P3.y);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Vertex
+    [P1,P2,P3].forEach(p=>{
+        ctx.fillStyle="black";
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,4,0,Math.PI*2);
+        ctx.fill();
+    });
+}
+
+draw();
+</script>
+</body>
+</html>
